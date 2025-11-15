@@ -1,99 +1,21 @@
 <!DOCTYPE html>
-<html lang="ar">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>رسائل رمضان لكِ</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            text-align: center;
-            background-color: #f8f9fa;
-            color: #333;
-        }
-        h1 {
-            color: #d4af37;
-        }
-        .container {
-            display: grid;
-            grid-template-columns: repeat(6, 1fr);
-            gap: 10px;
-            padding: 20px;
-            max-width: 600px;
-            margin: auto;
-        }
-        .day {
-            background-color: #fff;
-            padding: 15px;
-            border-radius: 10px;
-            box-shadow: 2px 2px 10px rgba(0, 0, 0, 0.1);
-            cursor: pointer;
-            transition: 0.3s;
-        }
-        .day:hover {
-            background-color: #d4af37;
-            color: white;
-        }
-        .message {
-            display: none;
-            margin-top: 20px;
-            font-size: 18px;
-            color: #555;
-        }
-    </style>
+    <title>3D Human Body Illustration</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 </head>
 <body>
-    <h1>🎇 رسائل رمضان لكِ 🎇</h1>
-    <p>اضغطي على أي يوم لقراءة الرسالة الخاصة به!</p>
-    <div class="container">
-        <script>
-            const messages = [
-                "رمضانكِ أحلى بوجودكِ، كل لحظة معكِ نعمة 💖.",
-                "اللهم اجعل أيامكِ سعادة وراحة بال 🙏.",
-                "ابتسمي دايمًا، لأن ضحكتك أجمل حاجة في حياتي 😊.",
-                "كل يوم بدعي إنكِ تكوني بخير وسعادة يا أغلى الناس ❤️.",
-                "حلمي إني أقضي كل رمضاناتي الجاية معاكي 🌙.",
-                "كل يوم بفتكر قد إيه وجودكِ بيفرق معايا 💫.",
-                "ربنا يحفظكِ ويحقق لكِ كل أمنياتكِ 🕊️.",
-                "إنتِ النور اللي بيضيء حياتي في رمضان 🎇.",
-                "رمضان مش بس صيام، رمضان حب ومودة، وأنتِ أجمل حاجة فيه 💛.",
-                "يا رب تكوني من أسعد الناس في الدنيا والآخرة 🙌.",
-                "كل يوم معاكِ هو نعمة من ربنا، بحبكِ جدًا 💕.",
-                "إنتِ الدعوة اللي دايمًا بدعيها، وبتتحقق كل يوم 💙.",
-                "رمضان بركة، وأنتِ بركتي في الحياة 🌸.",
-                "بحبكِ أكتر من أي حاجة في الدنيا 🌍❤️.",
-                "كل لحظة معاكِ هي عيد بالنسبة لي 🎉.",
-                "ربنا يجعل أيامكِ فرحة وسعادة زي ما بتسعديني 😍.",
-                "إنتِ جنتي في الدنيا، وما فيش كلام يوصف قد إيه بحبكِ 💓.",
-                "بحبكِ بعدد نجوم السماء وأكتر 🌟.",
-                "يا رب كل أحلامكِ تتحقق، وتفضلي مبسوطة دايمًا 🌼.",
-                "رمضان معاكِ طعمه مختلف، أحلى بكتير 💫.",
-                "إنتِ نصفي الثاني اللي ما بعيش من غيره ❤️.",
-                "كل لحظة بقضيها معاكي هي أحلى لحظة في حياتي 💞.",
-                "يا رب يفضل الحب بيننا دايمًا للأبد 🤲.",
-                "إنتِ نعمة، وما فيش حاجة أغلى منكِ في حياتي 💖.",
-                "ربنا يجمعنا دايمًا في الخير والمحبة يا عمري 💕.",
-                "إنتِ الهدية اللي ربنا بعتها لي في الدنيا 🎁.",
-                "كل ثانية في رمضان معاكي هي جنة 🏡.",
-                "ما فيش حد يقدر يعوض وجودكِ في حياتي 🌍.",
-                "رمضان ده كله ليكي، بحبكِ جدًا ❤️🌙.",
-                "آخر رسالة بس مش آخر حب، بحبكِ للأبد 💛✨."
-            ];
-        </script>
-        
-        <script>
-            for (let i = 1; i <= 30; i++) {
-                document.write(`<div class='day' onclick='showMessage(${i})'>يوم ${i}</div>`);
-            }
-        </script>
+    <div id="container"></div>
+    <div id="ui">
+        <button class="glow-btn" id="start-btn">Start Experience</button>
+        <div class="hologram" id="title1">Carbohydrates: The Fuel of the Body</div>
+        <div class="hologram" id="title2">Enzymes in Digestion</div>
+        <div class="hologram" id="title3">Energy Production</div>
+        <div class="hologram" id="title4">Clinical Biomarkers</div>
     </div>
-    <p class="message" id="message"></p>
-
-    <script>
-        function showMessage(day) {
-            document.getElementById("message").style.display = "block";
-            document.getElementById("message").innerText = messages[day - 1];
-        }
-    </script>
+    <script src="script.js"></script>
 </body>
 </html>
