@@ -1,99 +1,658 @@
 <!DOCTYPE html>
-<html lang="ar">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>رسائل رمضان لكِ</title>
+    <title>3D Human Body - Carbohydrate Energy Visualization</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet">
     <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
         body {
-            font-family: Arial, sans-serif;
-            text-align: center;
-            background-color: #f8f9fa;
-            color: #333;
+            font-family: 'Rajdhani', sans-serif;
+            overflow: hidden;
+            background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 50%, #0f1419 100%);
+            color: #fff;
         }
-        h1 {
-            color: #d4af37;
+
+        #canvas-container {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
         }
-        .container {
-            display: grid;
-            grid-template-columns: repeat(6, 1fr);
-            gap: 10px;
-            padding: 20px;
-            max-width: 600px;
-            margin: auto;
+
+        #info-panel {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(10, 14, 39, 0.85);
+            backdrop-filter: blur(10px);
+            padding: 25px;
+            border-radius: 15px;
+            border: 2px solid rgba(0, 191, 255, 0.3);
+            box-shadow: 0 8px 32px rgba(0, 191, 255, 0.2);
+            max-width: 350px;
+            z-index: 100;
         }
-        .day {
-            background-color: #fff;
-            padding: 15px;
-            border-radius: 10px;
-            box-shadow: 2px 2px 10px rgba(0, 0, 0, 0.1);
+
+        #info-panel h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 24px;
+            margin-bottom: 15px;
+            background: linear-gradient(90deg, #00bfff, #ff6b35);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 900;
+        }
+
+        #info-panel p {
+            font-size: 14px;
+            line-height: 1.6;
+            color: #a0d8f1;
+            margin-bottom: 10px;
+        }
+
+        .controls {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 15px;
+            z-index: 100;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            background: linear-gradient(135deg, rgba(0, 191, 255, 0.2), rgba(138, 43, 226, 0.2));
+            border: 2px solid rgba(0, 191, 255, 0.5);
+            border-radius: 25px;
+            color: #00bfff;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 14px;
             cursor: pointer;
-            transition: 0.3s;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            text-transform: uppercase;
+            letter-spacing: 1px;
         }
-        .day:hover {
-            background-color: #d4af37;
-            color: white;
+
+        .btn:hover {
+            background: linear-gradient(135deg, rgba(0, 191, 255, 0.4), rgba(138, 43, 226, 0.4));
+            border-color: #00bfff;
+            box-shadow: 0 0 20px rgba(0, 191, 255, 0.6);
+            transform: translateY(-2px);
         }
-        .message {
-            display: none;
-            margin-top: 20px;
-            font-size: 18px;
-            color: #555;
+
+        .btn.active {
+            background: linear-gradient(135deg, rgba(0, 191, 255, 0.6), rgba(138, 43, 226, 0.6));
+            border-color: #ff6b35;
+            color: #fff;
+        }
+
+        #slide-title {
+            position: absolute;
+            top: 50%;
+            right: 50px;
+            transform: translateY(-50%);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 32px;
+            font-weight: 900;
+            text-align: right;
+            line-height: 1.4;
+            max-width: 400px;
+            text-shadow: 0 0 20px rgba(0, 191, 255, 0.8), 0 0 40px rgba(255, 107, 53, 0.6);
+            opacity: 0;
+            animation: fadeInSlide 1s ease-out 0.5s forwards;
+            z-index: 50;
+        }
+
+        @keyframes fadeInSlide {
+            from {
+                opacity: 0;
+                transform: translateY(-50%) translateX(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(-50%) translateX(0);
+            }
+        }
+
+        .gradient-text {
+            background: linear-gradient(90deg, #00bfff, #ff6b35, #8a2be2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            background-size: 200% auto;
+            animation: gradientShift 3s ease infinite;
+        }
+
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% center; }
+            50% { background-position: 100% center; }
+        }
+
+        #loading {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 24px;
+            color: #00bfff;
+            z-index: 200;
+        }
+
+        .loader {
+            border: 4px solid rgba(0, 191, 255, 0.2);
+            border-top: 4px solid #00bfff;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
         }
     </style>
 </head>
 <body>
-    <h1>🎇 رسائل رمضان لكِ 🎇</h1>
-    <p>اضغطي على أي يوم لقراءة الرسالة الخاصة به!</p>
-    <div class="container">
-        <script>
-            const messages = [
-                "رمضانكِ أحلى بوجودكِ، كل لحظة معكِ نعمة 💖.",
-                "اللهم اجعل أيامكِ سعادة وراحة بال 🙏.",
-                "ابتسمي دايمًا، لأن ضحكتك أجمل حاجة في حياتي 😊.",
-                "كل يوم بدعي إنكِ تكوني بخير وسعادة يا أغلى الناس ❤️.",
-                "حلمي إني أقضي كل رمضاناتي الجاية معاكي 🌙.",
-                "كل يوم بفتكر قد إيه وجودكِ بيفرق معايا 💫.",
-                "ربنا يحفظكِ ويحقق لكِ كل أمنياتكِ 🕊️.",
-                "إنتِ النور اللي بيضيء حياتي في رمضان 🎇.",
-                "رمضان مش بس صيام، رمضان حب ومودة، وأنتِ أجمل حاجة فيه 💛.",
-                "يا رب تكوني من أسعد الناس في الدنيا والآخرة 🙌.",
-                "كل يوم معاكِ هو نعمة من ربنا، بحبكِ جدًا 💕.",
-                "إنتِ الدعوة اللي دايمًا بدعيها، وبتتحقق كل يوم 💙.",
-                "رمضان بركة، وأنتِ بركتي في الحياة 🌸.",
-                "بحبكِ أكتر من أي حاجة في الدنيا 🌍❤️.",
-                "كل لحظة معاكِ هي عيد بالنسبة لي 🎉.",
-                "ربنا يجعل أيامكِ فرحة وسعادة زي ما بتسعديني 😍.",
-                "إنتِ جنتي في الدنيا، وما فيش كلام يوصف قد إيه بحبكِ 💓.",
-                "بحبكِ بعدد نجوم السماء وأكتر 🌟.",
-                "يا رب كل أحلامكِ تتحقق، وتفضلي مبسوطة دايمًا 🌼.",
-                "رمضان معاكِ طعمه مختلف، أحلى بكتير 💫.",
-                "إنتِ نصفي الثاني اللي ما بعيش من غيره ❤️.",
-                "كل لحظة بقضيها معاكي هي أحلى لحظة في حياتي 💞.",
-                "يا رب يفضل الحب بيننا دايمًا للأبد 🤲.",
-                "إنتِ نعمة، وما فيش حاجة أغلى منكِ في حياتي 💖.",
-                "ربنا يجمعنا دايمًا في الخير والمحبة يا عمري 💕.",
-                "إنتِ الهدية اللي ربنا بعتها لي في الدنيا 🎁.",
-                "كل ثانية في رمضان معاكي هي جنة 🏡.",
-                "ما فيش حد يقدر يعوض وجودكِ في حياتي 🌍.",
-                "رمضان ده كله ليكي، بحبكِ جدًا ❤️🌙.",
-                "آخر رسالة بس مش آخر حب، بحبكِ للأبد 💛✨."
-            ];
-        </script>
-        
-        <script>
-            for (let i = 1; i <= 30; i++) {
-                document.write(`<div class='day' onclick='showMessage(${i})'>يوم ${i}</div>`);
-            }
-        </script>
+    <div id="canvas-container"></div>
+    
+    <div id="loading">
+        <div class="loader"></div>
+        Initializing 3D Visualization...
     </div>
-    <p class="message" id="message"></p>
 
-    <script>
-        function showMessage(day) {
-            document.getElementById("message").style.display = "block";
-            document.getElementById("message").innerText = messages[day - 1];
+    <div id="info-panel">
+        <h1>Carbohydrate Energy System</h1>
+        <p><strong>Interactive 3D Visualization</strong></p>
+        <p>🔵 Blue Energy: Glucose metabolism</p>
+        <p>🟠 Orange Energy: ATP production</p>
+        <p>⚪ Molecules: Carbohydrate structures</p>
+        <p><em>Use controls below to explore different systems</em></p>
+    </div>
+
+    <div id="slide-title">
+        <span class="gradient-text">CARBOHYDRATES:<br>THE FUEL OF THE BODY</span>
+    </div>
+
+    <div class="controls">
+        <button class="btn active" onclick="changeView('fuel')">Fuel System</button>
+        <button class="btn" onclick="changeView('digestion')">Digestion</button>
+        <button class="btn" onclick="changeView('metabolism')">Metabolism</button>
+        <button class="btn" onclick="changeView('energy')">Energy Production</button>
+    </div>
+
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
         }
+    }
+    </script>
+
+    <script type="module">
+        import * as THREE from 'three';
+        import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+        import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+        import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+        import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+
+        let scene, camera, renderer, controls, composer;
+        let humanBody, energyParticles = [], molecules = [], holographicTexts = [];
+        let currentView = 'fuel';
+
+        function init() {
+            scene = new THREE.Scene();
+            scene.fog = new THREE.FogExp2(0x0a0e27, 0.02);
+
+            camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.set(0, 2, 8);
+
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(window.devicePixelRatio);
+            renderer.toneMapping = THREE.ACESFilmicToneMapping;
+            renderer.toneMappingExposure = 1.2;
+            document.getElementById('canvas-container').appendChild(renderer.domElement);
+
+            controls = new OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.05;
+            controls.autoRotate = true;
+            controls.autoRotateSpeed = 0.5;
+
+            composer = new EffectComposer(renderer);
+            composer.addPass(new RenderPass(scene, camera));
+            
+            const bloomPass = new UnrealBloomPass(
+                new THREE.Vector2(window.innerWidth, window.innerHeight),
+                1.5, 0.4, 0.85
+            );
+            composer.addPass(bloomPass);
+
+            createLights();
+            createHumanBody();
+            createEnergyParticles();
+            createMolecules();
+            createHolographicTexts();
+            createEnvironment();
+
+            document.getElementById('loading').style.display = 'none';
+
+            window.addEventListener('resize', onWindowResize);
+            animate();
+        }
+
+        function createLights() {
+            const ambientLight = new THREE.AmbientLight(0x404040, 0.5);
+            scene.add(ambientLight);
+
+            const blueLight = new THREE.PointLight(0x00bfff, 2, 50);
+            blueLight.position.set(-5, 5, 5);
+            scene.add(blueLight);
+
+            const orangeLight = new THREE.PointLight(0xff6b35, 2, 50);
+            orangeLight.position.set(5, 5, 5);
+            scene.add(orangeLight);
+
+            const topLight = new THREE.DirectionalLight(0xffffff, 0.8);
+            topLight.position.set(0, 10, 0);
+            scene.add(topLight);
+        }
+
+        function createHumanBody() {
+            const bodyGroup = new THREE.Group();
+
+            const headGeometry = new THREE.SphereGeometry(0.5, 32, 32);
+            const torsoGeometry = new THREE.CylinderGeometry(0.6, 0.7, 2.5, 32);
+            const armGeometry = new THREE.CylinderGeometry(0.15, 0.12, 1.8, 16);
+            const legGeometry = new THREE.CylinderGeometry(0.2, 0.15, 2.2, 16);
+
+            const bodyMaterial = new THREE.MeshPhysicalMaterial({
+                color: 0x00bfff,
+                transparent: true,
+                opacity: 0.15,
+                metalness: 0.3,
+                roughness: 0.2,
+                transmission: 0.9,
+                thickness: 0.5,
+                envMapIntensity: 1.5,
+                clearcoat: 1.0,
+                clearcoatRoughness: 0.1
+            });
+
+            const glowMaterial = new THREE.MeshBasicMaterial({
+                color: 0x00bfff,
+                transparent: true,
+                opacity: 0.3,
+                side: THREE.BackSide
+            });
+
+            const head = new THREE.Mesh(headGeometry, bodyMaterial);
+            head.position.y = 3;
+            const headGlow = new THREE.Mesh(headGeometry.clone(), glowMaterial);
+            headGlow.scale.multiplyScalar(1.1);
+            head.add(headGlow);
+            bodyGroup.add(head);
+
+            const torso = new THREE.Mesh(torsoGeometry, bodyMaterial);
+            torso.position.y = 1.5;
+            const torsoGlow = new THREE.Mesh(torsoGeometry.clone(), glowMaterial);
+            torsoGlow.scale.multiplyScalar(1.05);
+            torso.add(torsoGlow);
+            bodyGroup.add(torso);
+
+            const leftArm = new THREE.Mesh(armGeometry, bodyMaterial);
+            leftArm.position.set(-1, 1.8, 0);
+            leftArm.rotation.z = Math.PI / 6;
+            bodyGroup.add(leftArm);
+
+            const rightArm = new THREE.Mesh(armGeometry, bodyMaterial);
+            rightArm.position.set(1, 1.8, 0);
+            rightArm.rotation.z = -Math.PI / 6;
+            bodyGroup.add(rightArm);
+
+            const leftLeg = new THREE.Mesh(legGeometry, bodyMaterial);
+            leftLeg.position.set(-0.3, -0.6, 0);
+            bodyGroup.add(leftLeg);
+
+            const rightLeg = new THREE.Mesh(legGeometry, bodyMaterial);
+            rightLeg.position.set(0.3, -0.6, 0);
+            bodyGroup.add(rightLeg);
+
+            createDigestiveSystem(bodyGroup);
+            createBloodstream(bodyGroup);
+            createMuscles(bodyGroup);
+
+            humanBody = bodyGroup;
+            scene.add(humanBody);
+        }
+
+        function createDigestiveSystem(parent) {
+            const digestiveGeometry = new THREE.TorusGeometry(0.3, 0.08, 16, 32);
+            const digestiveMaterial = new THREE.MeshBasicMaterial({
+                color: 0xff6b35,
+                transparent: true,
+                opacity: 0.6
+            });
+
+            for (let i = 0; i < 3; i++) {
+                const segment = new THREE.Mesh(digestiveGeometry, digestiveMaterial);
+                segment.position.set(0, 1.5 - i * 0.4, 0);
+                segment.rotation.x = Math.PI / 2;
+                parent.add(segment);
+            }
+        }
+
+        function createBloodstream(parent) {
+            const bloodGeometry = new THREE.BufferGeometry();
+            const bloodPositions = [];
+            const bloodColors = [];
+
+            for (let i = 0; i < 200; i++) {
+                const angle = (i / 200) * Math.PI * 4;
+                const radius = 0.8 + Math.sin(angle * 3) * 0.2;
+                const x = Math.cos(angle) * radius;
+                const y = (i / 200) * 4 - 1;
+                const z = Math.sin(angle) * radius;
+
+                bloodPositions.push(x, y, z);
+                bloodColors.push(0, 0.75, 1);
+            }
+
+            bloodGeometry.setAttribute('position', new THREE.Float32BufferAttribute(bloodPositions, 3));
+            bloodGeometry.setAttribute('color', new THREE.Float32BufferAttribute(bloodColors, 3));
+
+            const bloodMaterial = new THREE.PointsMaterial({
+                size: 0.05,
+                vertexColors: true,
+                transparent: true,
+                opacity: 0.8,
+                blending: THREE.AdditiveBlending
+            });
+
+            const bloodstream = new THREE.Points(bloodGeometry, bloodMaterial);
+            parent.add(bloodstream);
+        }
+
+        function createMuscles(parent) {
+            const muscleGeometry = new THREE.SphereGeometry(0.15, 16, 16);
+            const muscleMaterial = new THREE.MeshBasicMaterial({
+                color: 0xff6b35,
+                transparent: true,
+                opacity: 0.5
+            });
+
+            const musclePositions = [
+                [-0.8, 2, 0], [0.8, 2, 0],
+                [-0.4, 0.5, 0.3], [0.4, 0.5, 0.3],
+                [-0.3, -0.8, 0], [0.3, -0.8, 0]
+            ];
+
+            musclePositions.forEach(pos => {
+                const muscle = new THREE.Mesh(muscleGeometry, muscleMaterial);
+                muscle.position.set(...pos);
+                parent.add(muscle);
+            });
+        }
+
+        function createEnergyParticles() {
+            const particleCount = 1000;
+            const geometry = new THREE.BufferGeometry();
+            const positions = new Float32Array(particleCount * 3);
+            const colors = new Float32Array(particleCount * 3);
+            const sizes = new Float32Array(particleCount);
+
+            for (let i = 0; i < particleCount; i++) {
+                const i3 = i * 3;
+                const radius = 2 + Math.random() * 3;
+                const theta = Math.random() * Math.PI * 2;
+                const phi = Math.random() * Math.PI;
+
+                positions[i3] = radius * Math.sin(phi) * Math.cos(theta);
+                positions[i3 + 1] = radius * Math.sin(phi) * Math.sin(theta) + 1.5;
+                positions[i3 + 2] = radius * Math.cos(phi);
+
+                const isBlue = Math.random() > 0.5;
+                colors[i3] = isBlue ? 0 : 1;
+                colors[i3 + 1] = isBlue ? 0.75 : 0.42;
+                colors[i3 + 2] = isBlue ? 1 : 0.21;
+
+                sizes[i] = Math.random() * 0.1 + 0.05;
+            }
+
+            geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+            geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+            geometry.setAttribute('size', new THREE.BufferAttribute(sizes, 1));
+
+            const material = new THREE.PointsMaterial({
+                size: 0.1,
+                vertexColors: true,
+                transparent: true,
+                opacity: 0.8,
+                blending: THREE.AdditiveBlending,
+                sizeAttenuation: true
+            });
+
+            const particles = new THREE.Points(geometry, material);
+            energyParticles.push(particles);
+            scene.add(particles);
+        }
+
+        function createMolecules() {
+            const moleculeTypes = [
+                { color: 0x00ff88, size: 0.2, count: 15 },
+                { color: 0xff00ff, size: 0.15, count: 20 },
+                { color: 0xffff00, size: 0.18, count: 12 }
+            ];
+
+            moleculeTypes.forEach(type => {
+                for (let i = 0; i < type.count; i++) {
+                    const geometry = new THREE.IcosahedronGeometry(type.size, 1);
+                    const material = new THREE.MeshBasicMaterial({
+                        color: type.color,
+                        transparent: true,
+                        opacity: 0.6,
+                        wireframe: true
+                    });
+
+                    const molecule = new THREE.Mesh(geometry, material);
+                    molecule.position.set(
+                        (Math.random() - 0.5) * 10,
+                        Math.random() * 6,
+                        (Math.random() - 0.5) * 10
+                    );
+
+                    molecule.userData = {
+                        velocity: new THREE.Vector3(
+                            (Math.random() - 0.5) * 0.02,
+                            (Math.random() - 0.5) * 0.02,
+                            (Math.random() - 0.5) * 0.02
+                        ),
+                        rotationSpeed: new THREE.Vector3(
+                            Math.random() * 0.02,
+                            Math.random() * 0.02,
+                            Math.random() * 0.02
+                        )
+                    };
+
+                    molecules.push(molecule);
+                    scene.add(molecule);
+                }
+            });
+        }
+
+        function createHolographicTexts() {
+            const canvas = document.createElement('canvas');
+            canvas.width = 512;
+            canvas.height = 128;
+            const ctx = canvas.getContext('2d');
+
+            const texts = [
+                'GLUCOSE',
+                'ATP',
+                'ENZYMES',
+                'METABOLISM'
+            ];
+
+            texts.forEach((text, index) => {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                ctx.fillStyle = '#00bfff';
+                ctx.font = 'bold 60px Orbitron';
+                ctx.textAlign = 'center';
+                ctx.fillText(text, 256, 80);
+
+                const texture = new THREE.CanvasTexture(canvas);
+                const material = new THREE.SpriteMaterial({
+                    map: texture,
+                    transparent: true,
+                    opacity: 0.7,
+                    blending: THREE.AdditiveBlending
+                });
+
+                const sprite = new THREE.Sprite(material);
+                sprite.scale.set(2, 0.5, 1);
+                sprite.position.set(
+                    Math.cos(index * Math.PI / 2) * 4,
+                    3 + Math.sin(index) * 0.5,
+                    Math.sin(index * Math.PI / 2) * 4
+                );
+
+                holographicTexts.push(sprite);
+                scene.add(sprite);
+            });
+        }
+
+        function createEnvironment() {
+            const starGeometry = new THREE.BufferGeometry();
+            const starPositions = [];
+
+            for (let i = 0; i < 2000; i++) {
+                starPositions.push(
+                    (Math.random() - 0.5) * 100,
+                    (Math.random() - 0.5) * 100,
+                    (Math.random() - 0.5) * 100
+                );
+            }
+
+            starGeometry.setAttribute('position', new THREE.Float32BufferAttribute(starPositions, 3));
+
+            const starMaterial = new THREE.PointsMaterial({
+                color: 0xffffff,
+                size: 0.05,
+                transparent: true,
+                opacity: 0.6
+            });
+
+            const stars = new THREE.Points(starGeometry, starMaterial);
+            scene.add(stars);
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+
+            const time = Date.now() * 0.001;
+
+            if (humanBody) {
+                humanBody.rotation.y = Math.sin(time * 0.3) * 0.1;
+                humanBody.children.forEach((child, index) => {
+                    if (child.isMesh) {
+                        child.material.emissiveIntensity = 0.5 + Math.sin(time * 2 + index) * 0.3;
+                    }
+                });
+            }
+
+            energyParticles.forEach(particles => {
+                const positions = particles.geometry.attributes.position.array;
+                for (let i = 0; i < positions.length; i += 3) {
+                    positions[i + 1] += Math.sin(time + i) * 0.01;
+                    
+                    const x = positions[i];
+                    const z = positions[i + 2];
+                    const angle = Math.atan2(z, x) + 0.01;
+                    const radius = Math.sqrt(x * x + z * z);
+                    
+                    positions[i] = Math.cos(angle) * radius;
+                    positions[i + 2] = Math.sin(angle) * radius;
+                }
+                particles.geometry.attributes.position.needsUpdate = true;
+                particles.rotation.y += 0.001;
+            });
+
+            molecules.forEach(molecule => {
+                molecule.position.add(molecule.userData.velocity);
+                molecule.rotation.x += molecule.userData.rotationSpeed.x;
+                molecule.rotation.y += molecule.userData.rotationSpeed.y;
+                molecule.rotation.z += molecule.userData.rotationSpeed.z;
+
+                if (Math.abs(molecule.position.x) > 5) molecule.userData.velocity.x *= -1;
+                if (Math.abs(molecule.position.y) > 5) molecule.userData.velocity.y *= -1;
+                if (Math.abs(molecule.position.z) > 5) molecule.userData.velocity.z *= -1;
+            });
+
+            holographicTexts.forEach((text, index) => {
+                text.position.y = 3 + Math.sin(time * 2 + index) * 0.3;
+                text.material.opacity = 0.5 + Math.sin(time * 3 + index) * 0.2;
+            });
+
+            controls.update();
+            composer.render();
+        }
+
+        function onWindowResize() {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            composer.setSize(window.innerWidth, window.innerHeight);
+        }
+
+        window.changeView = function(view) {
+            currentView = view;
+            
+            document.querySelectorAll('.btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            const slideTitle = document.getElementById('slide-title');
+            const titles = {
+                fuel: 'CARBOHYDRATES:<br>THE FUEL OF THE BODY',
+                digestion: 'ENZYMES IN<br>DIGESTION',
+                metabolism: 'METABOLIC<br>PATHWAYS',
+                energy: 'ENERGY<br>PRODUCTION'
+            };
+
+            slideTitle.innerHTML = `<span class="gradient-text">${titles[view]}</span>`;
+            slideTitle.style.animation = 'none';
+            setTimeout(() => {
+                slideTitle.style.animation = 'fadeInSlide 0.5s ease-out forwards';
+            }, 10);
+
+            if (view === 'digestion') {
+                camera.position.set(2, 1.5, 5);
+                controls.target.set(0, 1.5, 0);
+            } else if (view === 'metabolism') {
+                camera.position.set(-3, 3, 6);
+                controls.target.set(0, 2, 0);
+            } else if (view === 'energy') {
+                camera.position.set(0, 0, 7);
+                controls.target.set(0, 0.5, 0);
+            } else {
+                camera.position.set(0, 2, 8);
+                controls.target.set(0, 1.5, 0);
+            }
+        };
+
+        init();
     </script>
 </body>
 </html>
